@@ -10,7 +10,6 @@ import (
 	"go.laravel.com/db/mysql"
 	"go.laravel.com/db/postgres"
 	"go.laravel.com/inertia"
-	"go.laravel.com/middleware"
 	"go.laravel.com/web"
 
 	"app/commands"
@@ -51,10 +50,6 @@ func Options() laravel.Options {
 				Share:     share,
 				ErrorPage: "Error",
 			})
-
-			// The guestbook form posts plain HTML, so it carries no CSRF
-			// token. Browsers are still protected by the session cookie.
-			m.Replace(middleware.ValidateCSRFToken{Except: []string{"entries"}})
 		},
 		Views: resources.Views,
 

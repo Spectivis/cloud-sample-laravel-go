@@ -11,6 +11,7 @@ func createEntriesTable(ctx context.Context) error {
 		table.ID()
 		table.String("name").Length(80)
 		table.String("message").Length(500)
+		table.String("photo_path").Nullable()
 		table.Timestamp("processed_at").Nullable()
 		table.Timestamps()
 	})
