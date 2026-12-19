@@ -1,0 +1,59 @@
+# go vet and the Go tests against a throwaway Postgres, then the frontend's vp
+# check, typecheck and build, on every pull request and push to main. A public
+# repository: GitHub's hosted runners cost nothing here, and it cannot call
+# the shared workflows in the private Spectivis/platform.
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+        paths-ignore: ['**/*.md']
+
+# A new push to a pull request cancels its older run.
+concurrency:
+    group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+jobs:
+    go:
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        services:
+            postgres:
+                image: postgres:17
+                env:
+                    POSTGRES_PASSWORD: postgres
+                ports: ['5432:5432']
+                options: >-
+                    --health-cmd "pg_isready -U postgres"
+                    --health-interval 2s --health-timeout 5s --health-retries 30
+        env:
+            # Throwaway CI credentials. The tests create laravel_test_1 and so on.
+            DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/laravel?sslmode=disable
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+              with:
+                  go-version-file: go.mod
+            - name: gofmt
+              run: test -z "$(gofmt -l .)" || { gofmt -l .; echo "::error::run gofmt -w on the files above"; exit 1; }
+            - run: go vet ./...
+            - run: go test ./...
+
+    frontend:
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 24
+                  cache: npm
+            - run: npm ci --no-audit --no-fund
+            - run: npm run check
+            - run: npm run types:check
+            - run: npm run build
