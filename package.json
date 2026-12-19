@@ -22,7 +22,7 @@
         "pusher-js": "^8.6.0",
         "react": "^19.3.0",
         "react-dom": "^19.3.0",
-        "typescript": "^5.9.3",
+        "typescript": "^7.0.2",
         "vgpu": "^0.6.0",
         "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4000"
     },
