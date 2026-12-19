@@ -1,7 +1,9 @@
-# Weekly dependency updates. Minor and patch updates arrive as one pull
-# request per ecosystem a week, and major updates as a second one. Security
-# updates still arrive as soon as they are published, grouped into one pull
-# request per ecosystem.
+# Security updates only. Version updates are off (open-pull-requests-limit: 0
+# on every entry): we upgrade dependencies ourselves as planned work. When a
+# vulnerability is published, Dependabot still opens a pull request with the
+# fix, grouped into one per ecosystem by the "-security" groups. The other
+# groups and the ignores are kept so version updates can come back by raising
+# the limit; an ignore with a version range also holds back security fixes.
 version: 2
 updates:
     - package-ecosystem: gomod
@@ -9,7 +11,7 @@ updates:
       schedule:
           interval: weekly
           day: monday
-      open-pull-requests-limit: 5
+      open-pull-requests-limit: 0
       groups:
           gomod:
               patterns: ['*']
@@ -25,7 +27,7 @@ updates:
       schedule:
           interval: weekly
           day: monday
-      open-pull-requests-limit: 5
+      open-pull-requests-limit: 0
       groups:
           npm:
               patterns: ['*']
@@ -46,7 +48,7 @@ updates:
       schedule:
           interval: weekly
           day: monday
-      open-pull-requests-limit: 5
+      open-pull-requests-limit: 0
       groups:
           github_actions:
               patterns: ['*']
