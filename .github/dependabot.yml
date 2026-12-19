@@ -1,6 +1,7 @@
 # Weekly dependency updates. Minor and patch updates arrive as one pull
 # request per ecosystem a week, and major updates as a second one. Security
-# updates still arrive as soon as they are published.
+# updates still arrive as soon as they are published, grouped into one pull
+# request per ecosystem.
 version: 2
 updates:
     - package-ecosystem: gomod
@@ -16,6 +17,9 @@ updates:
           gomod-major:
               patterns: ['*']
               update-types: [major]
+          gomod-security:
+              applies-to: security-updates
+              patterns: ['*']
     - package-ecosystem: npm
       directory: /
       schedule:
@@ -29,6 +33,9 @@ updates:
           npm-major:
               patterns: ['*']
               update-types: [major]
+          npm-security:
+              applies-to: security-updates
+              patterns: ['*']
       ignore:
           # The types follow the oldest Node the app supports (22, see
           # engines in package.json), not the newest Node release.
@@ -47,3 +54,6 @@ updates:
           github_actions-major:
               patterns: ['*']
               update-types: [major]
+          github_actions-security:
+              applies-to: security-updates
+              patterns: ['*']
